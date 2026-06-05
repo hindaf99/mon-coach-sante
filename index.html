@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mon Coach">
+<title>Mon Coach Santé 🌿</title>
+<style>
+  :root {
+    --green:#2E8648;--green-light:#E8F5E9;--green-dark:#1A5C2A;
+    --orange:#E87A2B;--orange-light:#FFF3E0;
+    --blue:#1F6BB5;--blue-light:#E3F2FD;
+    --purple:#7B3F9E;--purple-light:#F3E5F5;
+    --gray:#F5F5F5;--dark:#2C2C2C;--mid:#666;--white:#fff;
+    --radius:16px;--shadow:0 2px 12px rgba(0,0,0,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F0F4F0;color:var(--dark);max-width:430px;margin:0 auto;min-height:100vh}
+  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--white);border-top:1px solid #E0E0E0;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;padding:10px 4px 8px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mid);transition:color .2s}
+  nav button.active{color:var(--green)}
+  nav button svg{width:22px;height:22px}
+  .page{display:none;padding:16px 16px 90px}
+  .page.active{display:block}
+  .header{background:linear-gradient(135deg,var(--green-dark),var(--green));border-radius:var(--radius);padding:20px;color:white;margin-bottom:16px;position:relative;overflow:hidden}
+  .header::after{content:'🌿';position:absolute;right:16px;top:16px;font-size:40px;opacity:.3}
+  .header h1{font-size:22px;font-weight:700;margin-bottom:4px}
+  .header p{font-size:13px;opacity:.85}
+  .week-badge{display:inline-block;background:rgba(255,255,255,.25);border-radius:20px;padding:3px 12px;font-size:12px;margin-top:8px;font-weight:600}
+  .card{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .card-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .check-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #F0F0F0;gap:12px;cursor:pointer}
+  .check-item:last-child{border-bottom:none}
+  .check-item input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);cursor:pointer;flex-shrink:0}
+  .check-item label{font-size:14px;cursor:pointer;flex:1}
+  .check-item label.done{text-decoration:line-through;color:#aaa}
+  .water-track{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .water-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--blue);background:none;cursor:pointer;font-size:18px;transition:all .2s;display:flex;align-items:center;justify-content:center}
+  .water-btn.filled{background:var(--blue)}
+  .mood-row{display:flex;gap:8px;justify-content:space-around;margin-top:4px}
+  .mood-btn{flex:1;padding:10px 4px;border-radius:12px;border:2px solid #E0E0E0;background:none;cursor:pointer;font-size:22px;text-align:center;transition:all .2s}
+  .mood-btn.selected{border-color:var(--orange);background:var(--orange-light);transform:scale(1.1)}
+  .slider-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .slider-row input[type=range]{flex:1;accent-color:var(--green)}
+  .slider-val{font-size:18px;font-weight:700;color:var(--green);min-width:28px;text-align:center}
+  .weight-input-wrap{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .weight-input-wrap input{width:90px;padding:10px 12px;border:2px solid #E0E0E0;border-radius:10px;font-size:20px;font-weight:700;color:var(--dark);text-align:center;outline:none}
+  .weight-input-wrap input:focus{border-color:var(--green)}
+  .weight-input-wrap span{font-size:16px;color:var(--mid)}
+  .btn-save{background:var(--green);color:white;border:none;padding:12px 20px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s}
+  .btn-save:active{opacity:.8}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat-card{background:var(--green-light);border-radius:12px;padding:14px;text-align:center}
+  .stat-card.orange{background:var(--orange-light)}
+  .stat-card.blue{background:var(--blue-light)}
+  .stat-card.purple{background:var(--purple-light)}
+  .stat-val{font-size:26px;font-weight:800;color:var(--green-dark)}
+  .stat-card.orange .stat-val{color:var(--orange)}
+  .stat-card.blue .stat-val{color:var(--blue)}
+  .stat-card.purple .stat-val{color:var(--purple)}
+  .stat-label{font-size:11px;color:var(--mid);margin-top:2px}
+  .history-item{padding:12px;border-radius:12px;background:var(--gray);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .history-date{font-size:12px;color:var(--mid)}
+  .history-val{font-size:18px;font-weight:700;color:var(--green-dark)}
+  .history-delta{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px}
+  .delta-neg{background:#E8F5E9;color:var(--green)}
+  .delta-pos{background:#FFEBEE;color:#C62828}
+  .delta-eq{background:#F5F5F5;color:#999}
+  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--dark);color:white;padding:10px 20px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+  .streak-badge{display:inline-flex;align-items:center;gap:4px;background:var(--orange-light);color:var(--orange);font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px}
+  .chart-wrap{overflow-x:auto;margin-top:8px}
+  .divider{height:1px;background:#F0F0F0;margin:10px 0}
+  .section-label{font-size:12px;color:var(--mid);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .mt-8{margin-top:8px}
+  .empty-state{text-align:center;padding:30px;color:var(--mid)}
+  .empty-state .emoji{font-size:40px;margin-bottom:8px}
+  /* LANG PICKER */
+  .lang-bar{display:flex;justify-content:flex-end;gap:6px;margin-bottom:12px}
+  .lang-btn{padding:5px 12px;border-radius:20px;border:2px solid #E0E0E0;background:none;font-size:12px;font-weight:600;cursor:pointer;color:var(--mid);transition:all .2s}
+  .lang-btn.active{border-color:var(--green);background:var(--green-light);color:var(--green)}
+  /* NOTIF BANNER */
+  .notif-banner{background:linear-gradient(135deg,#1F6BB5,#2980b9);color:white;border-radius:12px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .notif-banner button{background:rgba(255,255,255,.25);border:none;color:white;padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- PAGE: AUJOURD'HUI -->
+<div class="page active" id="page-today">
+  <div class="lang-bar" id="lang-bar"></div>
+  <div id="notif-banner-wrap"></div>
+  <div class="header">
+    <h1 id="greeting"></h1>
+    <p id="today-date"></p>
+    <div class="week-badge" id="week-badge"></div>
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <div class="card-title" style="margin-bottom:2px" data-t="streak_title">🔥 Série en cours</div>
+      <div style="font-size:12px;color:var(--mid)" data-t="streak_sub"></div>
+    </div>
+    <div class="streak-badge"><span id="streak-count">0</span> <span data-t="days_word"></span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">💧 <span data-t="water_title"></span> — <span id="water-count">0</span>/8</div>
+    <div class="water-track" id="water-track"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🥗 <span data-t="meals_title"></span></div>
+    <div id="meals-list"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🏃 <span data-t="sport_title"></span></div>
+    <div id="sport-checklist"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">😊 <span data-t="mood_title"></span></div>
+    <div class="mood-row" id="mood-row">
+      <button class="mood-btn" data-mood="1" onclick="setMood(1)">😫</button>
+      <button class="mood-btn" data-mood="2" onclick="setMood(2)">😕</button>
+      <button class="mood-btn" data-mood="3" onclick="setMood(3)">😐</button>
+      <button class="mood-btn" data-mood="4" onclick="setMood(4)">😊</button>
+      <button class="mood-btn" data-mood="5" onclick="setMood(5)">🤩</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ <span data-t="energy_title"></span></div>
+    <div class="slider-row">
+      <span style="font-size:13px;color:var(--mid)" data-t="low"></span>
+      <input type="range" min="1" max="10" value="5" id="energy-slider" oninput="updateEnergy(this.value)">
+      <span style="font-size:13px;color:var(--mid)" data-t="high"></span>
+      <div class="slider-val" id="energy-val">5</div>
+    </div>
+  </div>
+  <button class="btn-save" style="width:100%;margin-top:4px" onclick="saveDay()" id="save-day-btn"></button>
+</div>
+
+<!-- PAGE: POIDS -->
+<div class="page" id="page-weight">
+  <div class="header">
+    <h1>⚖️ <span data-t="weight_page_title"></span></h1>
+    <p data-t="weight_page_sub"></p>
+  </div>
+  <div class="card">
+    <div class="card-title" data-t="add_measure"></div>
+    <div class="section-label" data-t="weight_label"></div>
+    <div class="weight-input-wrap">
+      <input type="number" id="weight-input" placeholder="65.0" step="0.1" min="30" max="200">
+      <span>kg</span>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label" data-t="waist_label"></div>
+    <div class="weight-input-wrap">
+      <input type="number" id="waist-input" placeholder="80" step="0.5" min="40" max="200">
+      <span>cm</span>
+    </div>
+    <button class="btn-save mt-8" onclick="saveWeight()" style="width:100%" data-t="save_btn"></button>
+  </div>
+  <div class="card">
+    <div class="card-title" data-t="stats_title"></div>
+    <div class="stat-grid" id="weight-stats"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-t="chart_title"></div>
+    <div class="chart-wrap"><canvas id="weight-chart" height="160"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-t="history_title"></div>
+    <div id="weight-history"></div>
+  </div>
+</div>
+
+<!-- PAGE: PROGRÈS -->
+<div class="page" id="page-progress">
+  <div class="header">
+    <h1>📊 <span data-t="progress_title"></span></h1>
+    <p data-t="progress_sub"></p>
+  </div>
+  <div class="stat-grid" style="margin-bottom:12px" id="progress-stats"></div>
+  <div class="card">
+    <div class="card-title" data-t="weeks_title"></div>
+    <div id="weeks-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-t="mood_energy_title"></div>
+    <div class="chart-wrap"><canvas id="mood-chart" height="150"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-t="achievements_title"></div>
+    <div id="achievements"></div>
+  </div>
+</div>
+
+<!-- PAGE: PROGRAMME -->
+<div class="page" id="page-program">
+  <div class="header">
+    <h1>📋 <span data-t="program_title"></span></h1>
+    <p data-t="program_sub"></p>
+  </div>
+  <div class="card">
+    <div class="card-title" data-t="phases_title"></div>
+    <div id="phases"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-t="nutrition_title"></div>
+    <div id="nutrition-rules"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" data-t="mental_title"></div>
+    <div id="mental-tips"></div>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="showPage('today',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span data-t="nav_today"></span>
+  </button>
+  <button onclick="showPage('weight',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="12" x2="15" y2="14"/></svg>
+    <span data-t="nav_weight"></span>
+  </button>
+  <button onclick="showPage('progress',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span data-t="nav_progress"></span>
+  </button>
+  <button onclick="showPage('program',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span data-t="nav_program"></span>
+  </button>
+</nav>
+
+<script>
+// ===================== TRANSLATIONS =====================
+const LANGS = {
+  fr: {
+    greeting_morning:'Bonjour', greeting_afternoon:'Bonne journée', greeting_evening:'Bonsoir',
+    streak_title:'🔥 Série en cours', streak_sub:'Jours consécutifs complétés', days_word:'jours',
+    water_title:'Eau', meals_title:'Repas du jour', sport_title:'Sport du jour',
+    mood_title:'Mon humeur', energy_title:'Énergie', low:'Faible', high:'Haute',
+    save_day_btn:'✓ Enregistrer ma journée',
+    weight_page_title:'Mon Poids', weight_page_sub:'Pèse-toi le matin, à jeun',
+    add_measure:'📝 Ajouter une mesure', weight_label:'Poids', waist_label:'Tour de taille (optionnel)',
+    save_btn:'Enregistrer', stats_title:'📊 Mes stats', chart_title:'📈 Courbe de poids',
+    history_title:'📋 Historique',
+    progress_title:'Mes Progrès', progress_sub:"Vue d'ensemble de ta transformation",
+    weeks_title:'📅 Semaines complétées', mood_energy_title:'📈 Humeur & Énergie',
+    achievements_title:'🏆 Mes achievements',
+    program_title:'Mon Programme', program_sub:'8 semaines pour te transformer',
+    phases_title:'🗓️ Phases du programme', nutrition_title:'🥗 Règles nutrition',
+    mental_title:'💚 Santé mentale',
+    nav_today:"Aujourd'hui", nav_weight:'Poids', nav_progress:'Progrès', nav_program:'Programme',
+    week_label:'Semaine', phase_label:'Phase',
+    current_badge:'ACTUELLE',
+    notif_ask:'Active les notifications pour tes rappels santé quotidiens !',
+    notif_btn:'Activer',
+    notif_reminder:'Tu n\'as pas encore enregistré ta journée ! Pense à le faire avant de dormir 🌙',
+    empty:'Aucun historique',
+    weight_invalid:'⚠️ Poids invalide',
+    day_saved:'✅ Journée enregistrée !',
+    weight_saved:'⚖️ Poids enregistré !',
+    sport_label_rest:'🛋️ Repos',
+    sport_label_session:'💪 Séance',
+    phase_names:['Éveil du Corps','Montée en Puissance','Intensification'],
+    phase_descs:['Marche rapide, yoga, gainage. Corps en douceur.','HIIT, musculation maison, danse. Intensité modérée.','Musculation, course, séances longues. Tu es prête !'],
+    week_ranges:['Sem. 1-2','Sem. 3-5','Sem. 6-8'],
+    ach_labels:['🏃 Première séance','💧 Hydratation parfaite','🔥 3 jours de suite','⚖️ Première pesée','🔥 7 jours de suite','💪 10 séances sport'],
+    nutrition_rules:['🎯 1400–1600 kcal/jour','🥩 Protéines à chaque repas','🥦 Moitié de l\'assiette = légumes','🌾 Glucides complets uniquement','💧 2L d\'eau minimum/jour','🚫 Zéro boisson sucrée','🍫 Chocolat noir 85% si envie de sucre'],
+    mental_tips:['🧘 Méditation 10 min — matin ou soir','📔 Journal : 3 choses positives chaque soir','💚 Réseaux sociaux = lien social, c\'est OK','📞 Appelle quelqu\'un que tu aimes chaque semaine','🌿 20 min dehors réduit le cortisol','⚖️ Pèse-toi 1x/semaine max, le matin','🎉 Célèbre chaque victoire, même petite'],
+    stat_current:'Poids actuel', stat_since:'Depuis le début', stat_best:'Meilleur poids', stat_measures:'Mesures',
+    stat_days:'Journées sauvegardées', stat_sport:'Séances sport', stat_mood:'Humeur moy.', stat_week:'Semaine actuelle',
+    days_short:['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],
+    days_long:['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],
+    months:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],
+  },
+  en: {
+    greeting_morning:'Good morning', greeting_afternoon:'Good afternoon', greeting_evening:'Good evening',
+    streak_title:'🔥 Current streak', streak_sub:'Consecutive days completed', days_word:'days',
+    water_title:'Water', meals_title:"Today's meals", sport_title:"Today's workout",
+    mood_title:'My mood', energy_title:'Energy', low:'Low', high:'High',
+    save_day_btn:'✓ Save my day',
+    weight_page_title:'My Weight', weight_page_sub:'Weigh yourself in the morning, fasting',
+    add_measure:'📝 Add a measurement', weight_label:'Weight', waist_label:'Waist (optional)',
+    save_btn:'Save', stats_title:'📊 My stats', chart_title:'📈 Weight chart',
+    history_title:'📋 History',
+    progress_title:'My Progress', progress_sub:'Overview of your transformation',
+    weeks_title:'📅 Completed weeks', mood_energy_title:'📈 Mood & Energy',
+    achievements_title:'🏆 My achievements',
+    program_title:'My Program', program_sub:'8 weeks to transform yourself',
+    phases_title:'🗓️ Program phases', nutrition_title:'🥗 Nutrition rules',
+    mental_title:'💚 Mental health',
+    nav_today:'Today', nav_weight:'Weight', nav_progress:'Progress', nav_program:'Program',
+    week_label:'Week', phase_label:'Phase',
+    current_badge:'CURRENT',
+    notif_ask:'Enable notifications for your daily health reminders!',
+    notif_btn:'Enable',
+    notif_reminder:"You haven't saved today yet! Don't forget before bed 🌙",
+    empty:'No history yet',
+    weight_invalid:'⚠️ Invalid weight',
+    day_saved:'✅ Day saved!',
+    weight_saved:'⚖️ Weight saved!',
+    sport_label_rest:'🛋️ Rest day',
+    sport_label_session:'💪 Workout',
+    phase_names:['Awakening','Building Power','Intensification'],
+    phase_descs:['Brisk walking, yoga, core. Gentle start.','HIIT, home strength, dance. Moderate intensity.','Strength training, running, long sessions. You\'re ready!'],
+    week_ranges:['Wk. 1-2','Wk. 3-5','Wk. 6-8'],
+    ach_labels:['🏃 First workout','💧 Perfect hydration','🔥 3 days in a row','⚖️ First weigh-in','🔥 7-day streak','💪 10 workouts'],
+    nutrition_rules:['🎯 1400–1600 kcal/day','🥩 Protein at every meal','🥦 Half the plate = veggies','🌾 Whole grains only','💧 2L water minimum/day','🚫 No sugary drinks','🍫 85% dark chocolate for sweet cravings'],
+    mental_tips:['🧘 10 min meditation — morning or night','📔 Journal: 3 positive things each evening','💚 Social media = social connection, it\'s OK','📞 Call someone you love each week','🌿 20 min outside reduces cortisol','⚖️ Weigh yourself max 1x/week, morning','🎉 Celebrate every win, even small ones'],
+    stat_current:'Current weight', stat_since:'Since start', stat_best:'Best weight', stat_measures:'Measurements',
+    stat_days:'Days saved', stat_sport:'Workouts', stat_mood:'Avg. mood', stat_week:'Current week',
+    days_short:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    days_long:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+    months:['January','February','March','April','May','June','July','August','September','October','November','December'],
+  },
+  es: {
+    greeting_morning:'¡Buenos días', greeting_afternoon:'¡Buenas tardes', greeting_evening:'¡Buenas noches',
+    streak_title:'🔥 Racha actual', streak_sub:'Días consecutivos completados', days_word:'días',
+    water_title:'Agua', meals_title:'Comidas del día', sport_title:'Deporte del día',
+    mood_title:'Mi humor', energy_title:'Energía', low:'Baja', high:'Alta',
+    save_day_btn:'✓ Guardar mi día',
+    weight_page_title:'Mi Peso', weight_page_sub:'Pésate por la mañana, en ayunas',
+    add_measure:'📝 Añadir medición', weight_label:'Peso', waist_label:'Cintura (opcional)',
+    save_btn:'Guardar', stats_title:'📊 Mis estadísticas', chart_title:'📈 Curva de peso',
+    history_title:'📋 Historial',
+    progress_title:'Mi Progreso', progress_sub:'Resumen de tu transformación',
+    weeks_title:'📅 Semanas completadas', mood_energy_title:'📈 Humor & Energía',
+    achievements_title:'🏆 Mis logros',
+    program_title:'Mi Programa', program_sub:'8 semanas para transformarte',
+    phases_title:'🗓️ Fases del programa', nutrition_title:'🥗 Reglas de nutrición',
+    mental_title:'💚 Salud mental',
+    nav_today:'Hoy', nav_weight:'Peso', nav_progress:'Progreso', nav_program:'Programa',
+    week_label:'Semana', phase_label:'Fase',
+    current_badge:'ACTUAL',
+    notif_ask:'¡Activa las notificaciones para tus recordatorios de salud diarios!',
+    notif_btn:'Activar',
+    notif_reminder:'¡Aún no guardaste tu día de hoy! Recuerda hacerlo antes de dormir 🌙',
+    empty:'Sin historial',
+    weight_invalid:'⚠️ Peso inválido',
+    day_saved:'✅ ¡Día guardado!',
+    weight_saved:'⚖️ ¡Peso guardado!',
+    sport_label_rest:'🛋️ Descanso',
+    sport_label_session:'💪 Sesión',
+    phase_names:['Despertar del Cuerpo','Aumento de Potencia','Intensificación'],
+    phase_descs:['Caminata rápida, yoga, core. Inicio suave.','HIIT, musculación en casa, baile. Intensidad moderada.','Musculación, carrera, sesiones largas. ¡Estás lista!'],
+    week_ranges:['Sem. 1-2','Sem. 3-5','Sem. 6-8'],
+    ach_labels:['🏃 Primera sesión','💧 Hidratación perfecta','🔥 3 días seguidos','⚖️ Primera pesada','🔥 7 días seguidos','💪 10 sesiones deporte'],
+    nutrition_rules:['🎯 1400–1600 kcal/día','🥩 Proteína en cada comida','🥦 Mitad del plato = verduras','🌾 Solo carbohidratos integrales','💧 2L de agua mínimo/día','🚫 Cero bebidas azucaradas','🍫 Chocolate negro 85% si hay antojo dulce'],
+    mental_tips:['🧘 Meditación 10 min — mañana o noche','📔 Diario: 3 cosas positivas cada noche','💚 Redes sociales = conexión social, está bien','📞 Llama a alguien que quieras cada semana','🌿 20 min al aire libre reduce el cortisol','⚖️ Pésate máx 1x/semana, por la mañana','🎉 Celebra cada logro, incluso pequeño'],
+    stat_current:'Peso actual', stat_since:'Desde el inicio', stat_best:'Mejor peso', stat_measures:'Mediciones',
+    stat_days:'Días guardados', stat_sport:'Sesiones deporte', stat_mood:'Humor prom.', stat_week:'Semana actual',
+    days_short:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],
+    days_long:['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],
+    months:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
+  }
+};
+
+// ===================== MEAL PLANS — 4 WEEK ROTATION =====================
+// [week_rotation][day_of_week][meal_index]
+const MEALS = {
+  fr: [
+    // Rotation 1
+    [
+      [{e:'☕',l:'Petit-déj',i:["Flocons d'avoine + lait d'amande","Banane + miel"]},{e:'🍽️',l:'Déjeuner',i:["Poulet grillé 150g","Riz complet + salade verte"]},{e:'🍎',l:'Collation',i:["1 pomme + 10 amandes"]},{e:'🌙',l:'Dîner',i:["Omelette 3 œufs + épinards à l'ail"]}],
+      [{e:'☕',l:'Petit-déj',i:["2 œufs brouillés + pain complet","1 orange"]},{e:'🍽️',l:'Déjeuner',i:["Salade lentilles + tomates + feta","Huile d'olive"]},{e:'🍎',l:'Collation',i:["Yaourt nature 0% + miel"]},{e:'🌙',l:'Dîner',i:["Saumon grillé 150g","Courgettes + carottes vapeur"]}],
+      [{e:'☕',l:'Petit-déj',i:["Smoothie banane + avoine + beurre amande"]},{e:'🍽️',l:'Déjeuner',i:["Dinde sautée 130g","Quinoa + poivrons rôtis"]},{e:'🍎',l:'Collation',i:["1 poire + noix"]},{e:'🌙',l:'Dîner',i:["Soupe légumes maison","1 œuf dur + pain complet"]}],
+      [{e:'☕',l:'Petit-déj',i:["Toast avocat + œuf poché + citron"]},{e:'🍽️',l:'Déjeuner',i:["Pois chiches sautés + couscous","Légumes grillés"]},{e:'🍎',l:'Collation',i:["Fromage blanc 0%"]},{e:'🌙',l:'Dîner',i:["Crevettes ail-citron","Brocolis + riz basmati"]}],
+      [{e:'☕',l:'Petit-déj',i:["Avoine + fruits rouges + yaourt"]},{e:'🍽️',l:'Déjeuner',i:["Poulet tikka 150g","Salade de chou + citron"]},{e:'🍎',l:'Collation',i:["Concombre + tzatziki"]},{e:'🌙',l:'Dîner',i:["Cabillaud en papillote","Légumes du soleil + herbes"]}],
+      [{e:'☕',l:'Petit-déj',i:["Pancakes avoine-banane","Fruits frais"]},{e:'🍽️',l:'Déjeuner',i:["Soupe lentilles corail","Pain grillé complet"]},{e:'🍎',l:'Collation',i:["Noix de cajou + fruit"]},{e:'🌙',l:'Dîner',i:["Brochettes poulet","Légumes grillés + taboulé"]}],
+      [{e:'☕',l:'Petit-déj',i:["Œufs brouillés + saumon fumé","Pain de seigle"]},{e:'🍽️',l:'Déjeuner',i:["Repas libre 🎉","Fais-toi plaisir (raisonnable)"]},{e:'🍎',l:'Collation',i:["Thé vert + 2 carrés choco 85%"]},{e:'🌙',l:'Dîner',i:["Légumes rôtis + haricots blancs","Sauce tomate maison"]}],
+    ],
+    // Rotation 2
+    [
+      [{e:'☕',l:'Petit-déj',i:["Fromage blanc + granola maison","Kiwi + 1 c. graines chia"]},{e:'🍽️',l:'Déjeuner',i:["Steak haché 150g (maigre)","Patate douce rôtie + haricots verts"]},{e:'🍎',l:'Collation',i:["Smoothie fruits rouges + lait écrémé"]},{e:'🌙',l:'Dîner',i:["Poêlée de légumes + tempeh ou tofu","Pain de seigle"]}],
+      [{e:'☕',l:'Petit-déj',i:["Pain complet + beurre amande + banane"]},{e:'🍽️',l:'Déjeuner',i:["Salade niçoise (thon, œufs, tomates)"]},{e:'🍎',l:'Collation',i:["1 pomme + cacahuètes nature"]},{e:'🌙',l:'Dîner',i:["Poulet curry léger + riz basmati"]}],
+      [{e:'☕',l:'Petit-déj',i:["Yaourt grec + miel + amandes + fruits secs"]},{e:'🍽️',l:'Déjeuner',i:["Wrap complet : poulet + avocat + salade"]},{e:'🍎',l:'Collation',i:["Edamame salé (100g)"]},{e:'🌙',l:'Dîner',i:["Sardines grillées + salade tomates","Pain de seigle"]}],
+      [{e:'☕',l:'Petit-déj',i:["2 œufs + saumon fumé + crème fraîche"]},{e:'🍽️',l:'Déjeuner',i:["Bowl bulgur + pois chiches + légumes rôtis"]},{e:'🍎',l:'Collation',i:["Yaourt nature + fruits frais"]},{e:'🌙',l:'Dîner',i:["Poisson blanc vapeur + légumes vapeur","Citron + herbes"]}],
+      [{e:'☕',l:'Petit-déj',i:["Porridge avoine + lait + cannelle + poire"]},{e:'🍽️',l:'Déjeuner',i:["Salade quinoa + féta + concombre + menthe"]},{e:'🍎',l:'Collation',i:["Fromage blanc + 1 c. confiture sans sucre"]},{e:'🌙',l:'Dîner',i:["Dinde hachée bolognaise + courgetti"]}],
+      [{e:'☕',l:'Petit-déj',i:["Toast pain complet + hummus + tomate"]},{e:'🍽️',l:'Déjeuner',i:["Poulet rôti + ratatouille + riz complet"]},{e:'🍎',l:'Collation',i:["Poignée de noix mélangées"]},{e:'🌙',l:'Dîner',i:["Soupe miso + tofu + champignons","Riz complet"]}],
+      [{e:'☕',l:'Petit-déj',i:["Bowl açaï : banane + fruits rouges + granola"]},{e:'🍽️',l:'Déjeuner',i:["Repas libre 🎉","Saveure bien !"]},{e:'🍎',l:'Collation',i:["2 carrés chocolat noir + noisettes"]},{e:'🌙',l:'Dîner',i:["Tian de légumes + mozzarella allégée"]}],
+    ],
+    // Rotation 3
+    [
+      [{e:'☕',l:'Petit-déj',i:["Muesli + lait végétal + banane"]},{e:'🍽️',l:'Déjeuner',i:["Poulet façon shawarma + pita complet","Tomates + concombre + sauce yaourt"]},{e:'🍎',l:'Collation',i:["Bars dattes + amandes maison"]},{e:'🌙',l:'Dîner',i:["Velouté potiron + croutons complets"]}],
+      [{e:'☕',l:'Petit-déj',i:["Œuf cocotte + pain grillé + fruit"]},{e:'🍽️',l:'Déjeuner',i:["Bol de haricots noirs + riz + maïs","Avocat + coriandre"]},{e:'🍎',l:'Collation',i:["Lait d'amande + 1 c. beurre cacahuète"]},{e:'🌙',l:'Dîner',i:["Truite au four + fenouil rôti + citron"]}],
+      [{e:'☕',l:'Petit-déj',i:["Crêpe avoine + fromage blanc + framboises"]},{e:'🍽️',l:'Déjeuner',i:["Salade poulpe ou crevettes + roquette"]},{e:'🍎',l:'Collation',i:["Graines de tournesol + raisins secs"]},{e:'🌙',l:'Dîner',i:["Omelette courgette-feta + pain grillé"]}],
+      [{e:'☕',l:'Petit-déj',i:["Skyr + miel + noix + kiwi"]},{e:'🍽️',l:'Déjeuner',i:["Poulet mariné citron-ail + taboulé"]},{e:'🍎',l:'Collation',i:["1 banane + 10 noix de cajou"]},{e:'🌙',l:'Dîner',i:["Cabillaud en croûte d'herbes + riz sauvage"]}],
+      [{e:'☕',l:'Petit-déj',i:["Pain complet + avocat + tomate + sel"]},{e:'🍽️',l:'Déjeuner',i:["Lentilles vertes + carottes fondantes","Vinaigrette moutarde"]},{e:'🍎',l:'Collation',i:["Compote sans sucre + amandes"]},{e:'🌙',l:'Dîner',i:["Saumon mi-cuit + asperges + quinoa"]}],
+      [{e:'☕',l:'Petit-déj',i:["Tartines seigle + saumon fumé + citron"]},{e:'🍽️',l:'Déjeuner',i:["Poulet au four + pomme de terre + salade"]},{e:'🍎',l:'Collation',i:["Kéfir + fruit frais"]},{e:'🌙',l:'Dîner',i:["Légumes grillés + mozzarella + origan"]}],
+      [{e:'☕',l:'Petit-déj',i:["Pancakes protéinés + sirop d'érable léger"]},{e:'🍽️',l:'Déjeuner',i:["Repas libre 🎉","Profites-en bien !"]},{e:'🍎',l:'Collation',i:["Chocolat noir 85% + café"]},{e:'🌙',l:'Dîner',i:["Chili végétarien + riz complet"]}],
+    ],
+    // Rotation 4
+    [
+      [{e:'☕',l:'Petit-déj',i:["Overnight oats : avoine + chia + lait + fruits"]},{e:'🍽️',l:'Déjeuner',i:["Bœuf sauté + brocolis + nouilles soba"]},{e:'🍎',l:'Collation',i:["Smoothie épinards + banane + gingembre"]},{e:'🌙',l:'Dîner',i:["Soupe détox : céleri + carotte + gingembre"]}],
+      [{e:'☕',l:'Petit-déj',i:["Galettes avoine + ricotta + myrtilles"]},{e:'🍽️',l:'Déjeuner',i:["Thon en boîte + salade mesclun + tomates"]},{e:'🍎',l:'Collation',i:["1 pêche + 1 poignée pistaches"]},{e:'🌙',l:'Dîner',i:["Dinde à la grecque + tzatziki + pita"]}],
+      [{e:'☕',l:'Petit-déj',i:["Bol açaï maison + fruits + granola"]},{e:'🍽️',l:'Déjeuner',i:["Poulet basquaise + riz complet"]},{e:'🍎',l:'Collation',i:["Carotte + hummus maison"]},{e:'🌙',l:'Dîner',i:["Omelette champignons + chèvre frais"]}],
+      [{e:'☕',l:'Petit-déj',i:["Toast seigle + houmous + concombre"]},{e:'🍽️',l:'Déjeuner',i:["Pâtes complètes + poulet + pesto maison"]},{e:'🍎',l:'Collation',i:["Fromage blanc + fruits de saison"]},{e:'🌙',l:'Dîner',i:["Lieu noir vapeur + épinards + quinoa"]}],
+      [{e:'☕',l:'Petit-déj',i:["Porridge courgette + parmesan (salé)","Ou avoine sucré classique"]},{e:'🍽️',l:'Déjeuner',i:["Bowl méditerranéen : falafel + taboulé"]},{e:'🍎',l:'Collation',i:["Labneh + pain de seigle"]},{e:'🌙',l:'Dîner',i:["Moules marinières (légères !) + pain"]}],
+      [{e:'☕',l:'Petit-déj',i:["French toast complet + fruits + yaourt"]},{e:'🍽️',l:'Déjeuner',i:["Saumon gravlax + salade + câpres"]},{e:'🍎',l:'Collation',i:["Abricots frais + amandes"]},{e:'🌙',l:'Dîner',i:["Soupe asiatique : bouillon + tofu + légumes"]}],
+      [{e:'☕',l:'Petit-déj',i:["Brunch maison léger au choix 🎉"]},{e:'🍽️',l:'Déjeuner',i:["Repas libre 🎉","Ta journée, tes règles !"]},{e:'🍎',l:'Collation',i:["Thé matcha + 2 dattes"]},{e:'🌙',l:'Dîner',i:["Gratin de légumes + fromage allégé"]}],
+    ],
+  ],
+  en: [
+    [
+      [{e:'☕',l:'Breakfast',i:["Oatmeal + almond milk","Banana + honey"]},{e:'🍽️',l:'Lunch',i:["Grilled chicken 150g","Brown rice + green salad"]},{e:'🍎',l:'Snack',i:["1 apple + 10 almonds"]},{e:'🌙',l:'Dinner',i:["3-egg omelette + garlic spinach"]}],
+      [{e:'☕',l:'Breakfast',i:["2 scrambled eggs + whole wheat toast","1 orange"]},{e:'🍽️',l:'Lunch',i:["Lentil salad + tomatoes + feta","Olive oil"]},{e:'🍎',l:'Snack',i:["Plain 0% yogurt + honey"]},{e:'🌙',l:'Dinner',i:["Grilled salmon 150g","Zucchini + steamed carrots"]}],
+      [{e:'☕',l:'Breakfast',i:["Banana oat almond butter smoothie"]},{e:'🍽️',l:'Lunch',i:["Sautéed turkey 130g","Quinoa + roasted peppers"]},{e:'🍎',l:'Snack',i:["1 pear + walnuts"]},{e:'🌙',l:'Dinner',i:["Homemade veggie soup","1 hard-boiled egg + whole wheat toast"]}],
+      [{e:'☕',l:'Breakfast',i:["Avocado toast + poached egg + lemon"]},{e:'🍽️',l:'Lunch',i:["Sautéed chickpeas + couscous","Grilled veggies"]},{e:'🍎',l:'Snack',i:["0% cottage cheese"]},{e:'🌙',l:'Dinner',i:["Garlic lemon shrimp","Broccoli + basmati rice"]}],
+      [{e:'☕',l:'Breakfast',i:["Oats + berries + yogurt"]},{e:'🍽️',l:'Lunch',i:["Chicken tikka 150g","Coleslaw + lemon"]},{e:'🍎',l:'Snack',i:["Cucumber + tzatziki"]},{e:'🌙',l:'Dinner',i:["Cod en papillote","Mediterranean veggies + herbs"]}],
+      [{e:'☕',l:'Breakfast',i:["Oat-banana pancakes","Fresh fruits"]},{e:'🍽️',l:'Lunch',i:["Red lentil soup","Grilled whole wheat toast"]},{e:'🍎',l:'Snack',i:["Cashews + fruit"]},{e:'🌙',l:'Dinner',i:["Chicken skewers","Grilled veggies + tabbouleh"]}],
+      [{e:'☕',l:'Breakfast',i:["Scrambled eggs + smoked salmon","Rye bread"]},{e:'🍽️',l:'Lunch',i:["Free meal 🎉","Enjoy (reasonably)!"]},{e:'🍎',l:'Snack',i:["Green tea + 2 squares dark choco 85%"]},{e:'🌙',l:'Dinner',i:["Roasted veggies + white beans","Homemade tomato sauce"]}],
+    ],
+    [{e:'☕',l:'Breakfast',i:["Cottage cheese + homemade granola","Kiwi + chia seeds"]},{e:'🍽️',l:'Lunch',i:["Lean beef patty 150g","Roasted sweet potato + green beans"]},{e:'🍎',l:'Snack',i:["Berry smoothie + skim milk"]},{e:'🌙',l:'Dinner',i:["Veggie stir-fry + tempeh/tofu","Rye bread"]}],
+    [{e:'☕',l:'Breakfast',i:["Greek yogurt + honey + almonds + dried fruit"]},{e:'🍽️',l:'Lunch',i:["Whole wrap: chicken + avocado + lettuce"]},{e:'🍎',l:'Snack',i:["Salted edamame (100g)"]},{e:'🌙',l:'Dinner',i:["Grilled sardines + tomato salad","Rye bread"]}],
+    [{e:'☕',l:'Breakfast',i:["Oat porridge + milk + cinnamon + pear"]},{e:'🍽️',l:'Lunch',i:["Quinoa salad + feta + cucumber + mint"]},{e:'🍎',l:'Snack',i:["Cottage cheese + 1 tsp sugar-free jam"]},{e:'🌙',l:'Dinner',i:["Ground turkey bolognese + zucchini noodles"]}],
+    [{e:'☕',l:'Breakfast',i:["Muesli + plant milk + banana"]},{e:'🍽️',l:'Lunch',i:["Chicken shawarma + whole pita","Tomatoes + cucumber + yogurt sauce"]},{e:'🍎',l:'Snack',i:["Date + almond bar"]},{e:'🌙',l:'Dinner',i:["Butternut squash soup + whole croutons"]}],
+  ],
+  es: [
+    [
+      [{e:'☕',l:'Desayuno',i:["Avena + leche de almendras","Plátano + miel"]},{e:'🍽️',l:'Almuerzo',i:["Pollo a la plancha 150g","Arroz integral + ensalada verde"]},{e:'🍎',l:'Merienda',i:["1 manzana + 10 almendras"]},{e:'🌙',l:'Cena',i:["Tortilla 3 huevos + espinacas al ajo"]}],
+      [{e:'☕',l:'Desayuno',i:["2 huevos revueltos + pan integral","1 naranja"]},{e:'🍽️',l:'Almuerzo',i:["Ensalada lentejas + tomates + feta"]},{e:'🍎',l:'Merienda',i:["Yogur natural 0% + miel"]},{e:'🌙',l:'Cena',i:["Salmón a la plancha 150g","Calabacín + zanahoria al vapor"]}],
+      [{e:'☕',l:'Desayuno',i:["Batido plátano + avena + mantequilla almendras"]},{e:'🍽️',l:'Almuerzo',i:["Pavo salteado 130g","Quinoa + pimientos asados"]},{e:'🍎',l:'Merienda',i:["1 pera + nueces"]},{e:'🌙',l:'Cena',i:["Sopa casera de verduras","1 huevo duro + pan integral"]}],
+      [{e:'☕',l:'Desayuno',i:["Tostada aguacate + huevo pochado + limón"]},{e:'🍽️',l:'Almuerzo',i:["Garbanzos salteados + cuscús","Verduras a la plancha"]},{e:'🍎',l:'Merienda',i:["Queso fresco 0%"]},{e:'🌙',l:'Cena',i:["Gambas al ajillo + limón","Brócoli + arroz basmati"]}],
+      [{e:'☕',l:'Desayuno',i:["Avena + frutos rojos + yogur"]},{e:'🍽️',l:'Almuerzo',i:["Pollo tikka 150g","Ensalada de col + limón"]},{e:'🍎',l:'Merienda',i:["Pepino + tzatziki"]},{e:'🌙',l:'Cena',i:["Bacalao en papillote","Verduras mediterráneas + hierbas"]}],
+      [{e:'☕',l:'Desayuno',i:["Tortitas avena-plátano","Fruta fresca"]},{e:'🍽️',l:'Almuerzo',i:["Sopa de lentejas rojas","Pan integral tostado"]},{e:'🍎',l:'Merienda',i:["Anacardos + fruta"]},{e:'🌙',l:'Cena',i:["Brochetas de pollo","Verduras a la plancha + tabulé"]}],
+      [{e:'☕',l:'Desayuno',i:["Huevos revueltos + salmón ahumado","Pan de centeno"]},{e:'🍽️',l:'Almuerzo',i:["Comida libre 🎉","¡Disfruta (con moderación)!"]},{e:'🍎',l:'Merienda',i:["Té verde + 2 trozos choco negro 85%"]},{e:'🌙',l:'Cena',i:["Verduras asadas + alubias blancas","Salsa de tomate casera"]}],
+    ],
+    [{e:'☕',l:'Desayuno',i:["Requesón + granola casera","Kiwi + semillas chía"]},{e:'🍽️',l:'Almuerzo',i:["Filete ternera 150g (magro)","Boniato al horno + judías verdes"]},{e:'🍎',l:'Merienda',i:["Batido frutos rojos + leche desnatada"]},{e:'🌙',l:'Cena',i:["Salteado de verduras + tofu","Pan de centeno"]}],
+    [{e:'☕',l:'Desayuno',i:["Yogur griego + miel + almendras + fruta seca"]},{e:'🍽️',l:'Almuerzo',i:["Wrap integral: pollo + aguacate + lechuga"]},{e:'🍎',l:'Merienda',i:["Edamame salado (100g)"]},{e:'🌙',l:'Cena',i:["Sardinas a la plancha + ensalada tomate"]}],
+    [{e:'☕',l:'Desayuno',i:["Porridge avena + leche + canela + pera"]},{e:'🍽️',l:'Almuerzo',i:["Ensalada quinoa + feta + pepino + menta"]},{e:'🍎',l:'Merienda',i:["Queso fresco + 1 cdta. mermelada sin azúcar"]},{e:'🌙',l:'Cena',i:["Boloñesa de pavo + espaguetis calabacín"]}],
+    [{e:'☕',l:'Desayuno',i:["Muesli + bebida vegetal + plátano"]},{e:'🍽️',l:'Almuerzo',i:["Pollo shawarma + pita integral","Tomates + pepino + salsa yogur"]},{e:'🍎',l:'Merienda',i:["Barritas dátil + almendra"]},{e:'🌙',l:'Cena',i:["Crema calabaza + picatostes integrales"]}],
+  ],
+};
+
+// ===================== SPORT =====================
+const SPORT = {
+  fr: {
+    1:['Marche rapide 45 min + étirements 15 min','Yoga débutant 60 min','Marche + escaliers 45 min + gainage','Repos actif : promenade 30 min','Circuit corps entier 30 min','Vélo ou natation 60 min','Repos total ou yoga doux 30 min'],
+    2:['Cardio LISS 45 min + abdos 15 min','Musculation maison 60 min','Zumba ou danse cardio 60 min','Yoga vinyasa 50 min + méditation 10 min','HIIT débutant 30 min + marche 30 min','Natation ou vélo 60 min','Repos + étirements 20 min'],
+    3:['Musculation full body 60 min + cardio 20 min','Course à pied intervalles 45 min','Yoga power / Pilates 60 min','HIIT intermédiaire 40 min + étirements','Natation ou vélo 70 min','Séance longue cardio 90 min','Repos + méditation + étirements 30 min'],
+  },
+  en: {
+    1:['Brisk walk 45 min + stretching 15 min','Beginner yoga 60 min','Walking + stairs 45 min + core work','Active rest: gentle walk 30 min','Full body circuit 30 min','Bike or swimming 60 min','Full rest or gentle yoga 30 min'],
+    2:['LISS cardio 45 min + abs 15 min','Home strength 60 min','Zumba or cardio dance 60 min','Vinyasa yoga 50 min + meditation 10 min','Beginner HIIT 30 min + walk 30 min','Swimming or bike 60 min','Rest + stretching 20 min'],
+    3:['Full body strength 60 min + cardio 20 min','Interval running 45 min + abs','Power yoga / Pilates 60 min','Intermediate HIIT 40 min + stretching','Swimming or bike 70 min','Long cardio session 90 min','Rest + meditation + stretching 30 min'],
+  },
+  es: {
+    1:['Caminata rápida 45 min + estiramientos 15 min','Yoga principiante 60 min','Caminar + escaleras 45 min + core','Descanso activo: paseo suave 30 min','Circuito cuerpo completo 30 min','Bici o natación 60 min','Descanso total o yoga suave 30 min'],
+    2:['Cardio LISS 45 min + abdominales 15 min','Musculación en casa 60 min','Zumba o baile cardio 60 min','Yoga vinyasa 50 min + meditación 10 min','HIIT principiante 30 min + caminata','Natación o bici 60 min','Descanso + estiramientos 20 min'],
+    3:['Musculación full body 60 min + cardio 20 min','Carrera en intervalos 45 min','Yoga power / Pilates 60 min','HIIT intermedio 40 min + estiramientos','Natación o bici 70 min','Sesión larga cardio 90 min','Descanso + meditación + estiramientos 30 min'],
+  },
+};
+
+// ===================== APP STATE =====================
+const START_DATE = new Date('2026-06-01');
+const STORAGE_KEY = 'hindaCoach_v3';
+let data = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {days:{},weights:[],lang:'fr'}; } catch(e) { return {days:{},weights:[],lang:'fr'}; } })();
+let lang = data.lang || 'fr';
+
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function getTodayKey() { return new Date().toISOString().split('T')[0]; }
+function getToday() {
+  const k = getTodayKey();
+  if (!data.days[k]) data.days[k] = {water:0,meals:{},sport:false,mood:0,energy:5,saved:false};
+  return data.days[k];
+}
+function getWeekNum() { return Math.max(1, Math.min(8, Math.floor((new Date()-START_DATE)/(7*24*3600*1000))+1)); }
+function getPhase(w) { return w<=2?1:w<=5?2:3; }
+function t(key) { return (LANGS[lang]||LANGS.fr)[key] || key; }
+
+// ===================== LANGUAGE =====================
+function setLang(l) {
+  lang = l; data.lang = l; saveData();
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang===l));
+  applyTranslations();
+  const page = document.querySelector('.page.active');
+  if (page) {
+    const id = page.id.replace('page-','');
+    refreshPage(id);
+  }
+}
+
+function buildLangBar() {
+  const bar = document.getElementById('lang-bar');
+  ['fr','en','es'].forEach(l => {
+    const b = document.createElement('button');
+    b.className = 'lang-btn' + (l===lang?' active':'');
+    b.dataset.lang = l;
+    b.textContent = l==='fr'?'🇫🇷 FR':l==='en'?'🇬🇧 EN':'🇪🇸 ES';
+    b.onclick = () => setLang(l);
+    bar.appendChild(b);
+  });
+}
+
+function applyTranslations() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.dataset.t;
+    const val = t(key);
+    if (val) el.textContent = val;
+  });
+  document.getElementById('save-day-btn').textContent = t('save_day_btn');
+}
+
+// ===================== NOTIFICATIONS =====================
+function initNotifications() {
+  const wrap = document.getElementById('notif-banner-wrap');
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'granted') {
+    scheduleEveningReminder();
+    return;
+  }
+  if (Notification.permission !== 'denied') {
+    wrap.innerHTML = `<div class="notif-banner">
+      <span style="font-size:22px">🔔</span>
+      <div style="flex:1;font-size:13px">${t('notif_ask')}</div>
+      <button onclick="requestNotif()">${t('notif_btn')}</button>
+    </div>`;
+  }
+}
+
+function requestNotif() {
+  Notification.requestPermission().then(p => {
+    document.getElementById('notif-banner-wrap').innerHTML = '';
+    if (p === 'granted') scheduleEveningReminder();
+  });
+}
+
+function scheduleEveningReminder() {
+  const now = new Date();
+  const tonight = new Date(now);
+  tonight.setHours(21, 0, 0, 0);
+  if (now >= tonight) return;
+  const ms = tonight - now;
+  setTimeout(() => {
+    const today = data.days[getTodayKey()];
+    if (!today || !today.saved) {
+      new Notification('Mon Coach Santé 🌿', {
+        body: t('notif_reminder'),
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🌿</text></svg>',
+      });
+    }
+  }, ms);
+}
+
+// ===================== TODAY =====================
+function initToday() {
+  const now = new Date();
+  const h = now.getHours();
+  const greet = h < 12 ? t('greeting_morning') : h < 18 ? t('greeting_afternoon') : t('greeting_evening');
+  const suffix = lang === 'es' ? ', Hinda! ' + (h < 12 ? '☀️' : h < 18 ? '🌤️' : '🌙') : ` Hinda ! ${h<12?'☀️':h<18?'🌤️':'🌙'}`;
+  document.getElementById('greeting').textContent = greet + suffix;
+  const dl = t('days_long'); const ml = t('months');
+  document.getElementById('today-date').textContent = `${dl[now.getDay()]} ${now.getDate()} ${ml[now.getMonth()]} ${now.getFullYear()}`;
+  const wk = getWeekNum();
+  document.getElementById('week-badge').textContent = `${t('week_label')} ${wk} — ${t('phase_label')} ${getPhase(wk)}`;
+
+  const today = getToday();
+  renderWater(today.water||0);
+
+  // Meals — weekly rotation
+  const weekRot = (getWeekNum()-1) % 4;
+  const mealsData = MEALS[lang] || MEALS.fr;
+  const rotation = mealsData[weekRot] || mealsData[0];
+  const dow = now.getDay(); // 0=Sun, 1=Mon...
+  const mealPlan = Array.isArray(rotation[0]) ? rotation[dow] : rotation; // handle flat rotations for en/es
+
+  const mealsDiv = document.getElementById('meals-list');
+  mealsDiv.innerHTML = '';
+  if (mealPlan && mealPlan.length) {
+    mealPlan.forEach((meal, i) => {
+      const key = 'meal_'+i;
+      const done = today.meals && today.meals[key];
+      const el = document.createElement('div');
+      el.className = 'check-item';
+      el.innerHTML = `<input type="checkbox" id="${key}" ${done?'checked':''} onchange="toggleMeal('${key}',this.checked)">
+        <label for="${key}" class="${done?'done':''}">
+          <strong>${meal.e} ${meal.l}</strong><br>
+          <span style="font-size:12px;color:#888">${meal.i.join(' · ')}</span>
+        </label>`;
+      mealsDiv.appendChild(el);
+    });
+  }
+
+  // Sport
+  const phase = getPhase(wk);
+  const sportList = SPORT[lang] || SPORT.fr;
+  const sportText = sportList[phase][dow];
+  const sportDone = today.sport||false;
+  const isRest = dow===0 || (lang==='fr'&&dow===4);
+  document.getElementById('sport-checklist').innerHTML = `
+    <div class="check-item">
+      <input type="checkbox" id="sport-check" ${sportDone?'checked':''} onchange="toggleSport(this.checked)">
+      <label for="sport-check" class="${sportDone?'done':''}">
+        <strong>${isRest ? t('sport_label_rest') : t('sport_label_session')}</strong><br>
+        <span style="font-size:12px;color:#888">${sportText}</span>
+      </label>
+    </div>`;
+
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('selected', parseInt(b.dataset.mood)===(today.mood||0)));
+  document.getElementById('energy-slider').value = today.energy||5;
+  document.getElementById('energy-val').textContent = today.energy||5;
+  calcStreak();
+  initNotifications();
+}
+
+function renderWater(n) {
+  const t2 = document.getElementById('water-track');
+  t2.innerHTML = '';
+  for (let i=0;i<8;i++) {
+    const b = document.createElement('button');
+    b.className = 'water-btn'+(i<n?' filled':'');
+    b.innerHTML = i<n?'💧':'○';
+    b.onclick = () => setWater(i+1<=n?i:i+1);
+    t2.appendChild(b);
+  }
+  document.getElementById('water-count').textContent = n;
+}
+function setWater(n) { const d=getToday(); d.water=Math.max(0,n===d.water?n-1:n); saveData(); renderWater(d.water); }
+function toggleMeal(k,v) { const d=getToday(); if(!d.meals)d.meals={}; d.meals[k]=v; document.querySelector(`label[for="${k}"]`).classList.toggle('done',v); saveData(); }
+function toggleSport(v) { const d=getToday(); d.sport=v; document.querySelector('label[for="sport-check"]').classList.toggle('done',v); saveData(); }
+function setMood(v) { const d=getToday(); d.mood=v; saveData(); document.querySelectorAll('.mood-btn').forEach(b=>b.classList.toggle('selected',parseInt(b.dataset.mood)===v)); }
+function updateEnergy(v) { const d=getToday(); d.energy=parseInt(v); document.getElementById('energy-val').textContent=v; saveData(); }
+function saveDay() { const d=getToday(); d.saved=true; saveData(); calcStreak(); showToast(t('day_saved')); }
+
+function calcStreak() {
+  let s=0; const now=new Date();
+  for(let i=0;i<365;i++) { const d=new Date(now); d.setDate(d.getDate()-i); const k=d.toISOString().split('T')[0]; if(data.days[k]&&data.days[k].saved)s++; else if(i>0)break; }
+  document.getElementById('streak-count').textContent=s;
+}
+
+// ===================== WEIGHT =====================
+function initWeight() { renderWeightStats(); renderWeightHistory(); renderWeightChart(); }
+function saveWeight() {
+  const w=parseFloat(document.getElementById('weight-input').value);
+  const wt=parseFloat(document.getElementById('waist-input').value);
+  if(isNaN(w)||w<30||w>200){showToast(t('weight_invalid'));return;}
+  const e={date:getTodayKey(),weight:w};
+  if(!isNaN(wt))e.waist=wt;
+  data.weights=data.weights.filter(x=>x.date!==e.date);
+  data.weights.push(e); data.weights.sort((a,b)=>a.date.localeCompare(b.date));
+  saveData(); document.getElementById('weight-input').value=''; document.getElementById('waist-input').value='';
+  renderWeightStats(); renderWeightHistory(); renderWeightChart(); showToast(t('weight_saved'));
+}
+function renderWeightStats() {
+  const s=document.getElementById('weight-stats');
+  const ws=data.weights;
+  if(!ws.length){s.innerHTML=`<div style="grid-column:span 2;text-align:center;padding:20px;color:#aaa">⚖️ ${t('empty')}</div>`;return;}
+  const first=ws[0].weight, last=ws[ws.length-1].weight, diff=(last-first).toFixed(1), sign=diff>0?'+':'', best=Math.min(...ws.map(e=>e.weight));
+  s.innerHTML=`<div class="stat-card"><div class="stat-val">${last}</div><div class="stat-label">${t('stat_current')}</div></div>
+  <div class="stat-card ${diff<=0?'':'orange'}"><div class="stat-val">${sign}${diff} kg</div><div class="stat-label">${t('stat_since')}</div></div>
+  <div class="stat-card blue"><div class="stat-val blue">${best}</div><div class="stat-label">${t('stat_best')}</div></div>
+  <div class="stat-card purple"><div class="stat-val purple">${ws.length}</div><div class="stat-label">${t('stat_measures')}</div></div>`;
+}
+function renderWeightHistory() {
+  const d=document.getElementById('weight-history');
+  const ws=[...data.weights].reverse().slice(0,10);
+  if(!ws.length){d.innerHTML=`<div class="empty-state"><p>${t('empty')}</p></div>`;return;}
+  d.innerHTML='';
+  ws.forEach((e,i)=>{
+    const prev=ws[i+1]; let dh='';
+    if(prev){const dd=(e.weight-prev.weight).toFixed(1),cls=dd<0?'delta-neg':dd>0?'delta-pos':'delta-eq',sg=dd>0?'+':'';dh=`<span class="history-delta ${cls}">${sg}${dd} kg</span>`;}
+    const item=document.createElement('div'); item.className='history-item';
+    item.innerHTML=`<div><div class="history-val">${e.weight} kg</div><div class="history-date">${formatDate(e.date)}${e.waist?` · ${e.waist} cm`:''}</div></div>${dh}`;
+    d.appendChild(item);
+  });
+}
+function renderWeightChart() {
+  const canvas=document.getElementById('weight-chart'), ctx=canvas.getContext('2d');
+  const ws=data.weights.slice(-10);
+  const W=canvas.offsetWidth||360, H=160; canvas.width=W; canvas.height=H; ctx.clearRect(0,0,W,H);
+  if(ws.length<2){ctx.fillStyle='#ccc';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText(t('empty'),W/2,H/2);return;}
+  const vals=ws.map(e=>e.weight), min=Math.min(...vals)-1, max=Math.max(...vals)+1;
+  const pad={l:30,r:10,t:10,b:20}, cW=W-pad.l-pad.r, cH=H-pad.t-pad.b;
+  ctx.strokeStyle='#F0F0F0';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+(cH/4)*i;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.fillStyle='#aaa';ctx.font='10px sans-serif';ctx.textAlign='right';ctx.fillText((max-(max-min)/4*i).toFixed(1),pad.l-4,y+3);}
+  ctx.beginPath();ctx.strokeStyle='#2E8648';ctx.lineWidth=2.5;
+  ws.forEach((e,i)=>{const x=pad.l+(cW/(ws.length-1))*i,y=pad.t+cH-((e.weight-min)/(max-min))*cH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  ws.forEach((e,i)=>{const x=pad.l+(cW/(ws.length-1))*i,y=pad.t+cH-((e.weight-min)/(max-min))*cH;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='#2E8648';ctx.fill();});
+}
+
+// ===================== PROGRESS =====================
+function initProgress() {
+  const totalSaved=Object.values(data.days).filter(d=>d.saved).length;
+  const sportDays=Object.values(data.days).filter(d=>d.sport).length;
+  const moods=Object.values(data.days).map(d=>d.mood).filter(m=>m>0);
+  const avgMood=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):'—';
+  document.getElementById('progress-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-val">${totalSaved}</div><div class="stat-label">${t('stat_days')}</div></div>
+    <div class="stat-card orange"><div class="stat-val orange">${sportDays}</div><div class="stat-label">${t('stat_sport')}</div></div>
+    <div class="stat-card blue"><div class="stat-val blue">${avgMood}</div><div class="stat-label">${t('stat_mood')}</div></div>
+    <div class="stat-card purple"><div class="stat-val purple">${getWeekNum()}</div><div class="stat-label">${t('stat_week')}</div></div>`;
+
+  const wg=document.getElementById('weeks-grid'); wg.innerHTML='';
+  const phaseColors={1:'#E8F5E9',2:'#E3F2FD',3:'#F3E5F5'};
+  const pn=t('phase_names');
+  for(let w=1;w<=8;w++){
+    const isA=w===getWeekNum(),isDone=w<getWeekNum(),ph=getPhase(w);
+    const el=document.createElement('div');
+    el.style.cssText=`background:${isDone?'var(--green)':isA?phaseColors[ph]:'#F5F5F5'};border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;`;
+    el.innerHTML=`<div><strong style="color:${isDone?'white':isA?'var(--dark)':'#aaa'}">${t('week_label')} ${w}</strong><div style="font-size:11px;color:${isDone?'rgba(255,255,255,.8)':isA?'#666':'#ccc'}">${t('phase_label')} ${ph} · ${pn[ph-1]}</div></div><span style="font-size:20px">${isDone?'✅':isA?'▶️':'🔒'}</span>`;
+    wg.appendChild(el);
+  }
+  renderMoodChart();
+
+  const ach=document.getElementById('achievements');
+  const streakCount=calcStreakCount();
+  const sp=Object.values(data.days).filter(d=>d.sport).length;
+  const al=[
+    {l:t('ach_labels').split?t('ach_labels')[0]:(t('ach_labels')||[])[0]||'🏃 First',done:sp>=1},
+    {l:(t('ach_labels')||[])[1]||'💧',done:Object.values(data.days).some(d=>d.water>=8)},
+    {l:(t('ach_labels')||[])[2]||'🔥 3',done:streakCount>=3},
+    {l:(t('ach_labels')||[])[3]||'⚖️',done:data.weights.length>=1},
+    {l:(t('ach_labels')||[])[4]||'🔥 7',done:streakCount>=7},
+    {l:(t('ach_labels')||[])[5]||'💪 10',done:sp>=10},
+  ];
+  // Fix: get array properly
+  const achLabels = LANGS[lang].ach_labels;
+  ach.innerHTML=achLabels.map((label,i)=>{
+    const doneMap=[sp>=1,Object.values(data.days).some(d=>d.water>=8),streakCount>=3,data.weights.length>=1,streakCount>=7,sp>=10];
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F0F0;opacity:${doneMap[i]?1:.35}"><span style="font-size:22px">${doneMap[i]?'🏆':'🔒'}</span><span style="font-size:14px;font-weight:${doneMap[i]?700:400}">${label}</span></div>`;
+  }).join('');
+}
+
+function calcStreakCount() {
+  let s=0; const now=new Date();
+  for(let i=0;i<365;i++){const d=new Date(now);d.setDate(d.getDate()-i);const k=d.toISOString().split('T')[0];if(data.days[k]&&data.days[k].saved)s++;else if(i>0)break;}
+  return s;
+}
+
+function renderMoodChart() {
+  const canvas=document.getElementById('mood-chart'),ctx=canvas.getContext('2d');
+  const last7=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().split('T')[0];const day=data.days[k];last7.push({date:k,mood:day?day.mood:0,energy:day?day.energy:0});}
+  const W=canvas.offsetWidth||360,H=150;canvas.width=W;canvas.height=H;ctx.clearRect(0,0,W,H);
+  const pad={l:20,r:10,t:10,b:30},cW=W-pad.l-pad.r,cH=H-pad.t-pad.b;
+  const ds=t('days_short');
+  last7.forEach((d,i)=>{
+    const x=pad.l+(cW/6)*i,bw=(cW/6)*.35;
+    if(d.mood>0){const mH=(d.mood/5)*cH;ctx.fillStyle='#E87A2B';ctx.fillRect(x,pad.t+cH-mH,bw,mH);}
+    if(d.energy>0){const eH=(d.energy/10)*cH;ctx.fillStyle='#2E8648';ctx.fillRect(x+bw+3,pad.t+cH-eH,bw,eH);}
+    const dn=new Date(d.date+'T12:00:00');ctx.fillStyle='#999';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText(ds[dn.getDay()],x+bw,H-8);
+  });
+  ctx.fillStyle='#E87A2B';ctx.fillRect(pad.l,H-18,10,10);ctx.fillStyle='#666';ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText(t('mood_title'),pad.l+13,H-9);
+  ctx.fillStyle='#2E8648';ctx.fillRect(pad.l+80,H-18,10,10);ctx.fillText(t('energy_title'),pad.l+93,H-9);
+}
+
+// ===================== PROGRAM =====================
+function initProgram() {
+  const pn=LANGS[lang].phase_names,pd=LANGS[lang].phase_descs,wr=LANGS[lang].week_ranges;
+  const cp=getPhase(getWeekNum());
+  const phColors=['#E8F5E9','#E3F2FD','#F3E5F5'],phBorders=['#2E8648','#1F6BB5','#7B3F9E'],phIcons=['🌱','⚡','🔥'];
+  document.getElementById('phases').innerHTML=[1,2,3].map(p=>`
+    <div style="background:${phColors[p-1]};border-left:4px solid ${phBorders[p-1]};border-radius:10px;padding:12px;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:14px">${phIcons[p-1]} ${t('phase_label')} ${p} — ${pn[p-1]}</strong>
+        ${p===cp?`<span style="background:${phBorders[p-1]};color:white;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600">${t('current_badge')}</span>`:''}
+      </div>
+      <div style="font-size:12px;color:#666;margin-top:4px">${wr[p-1]} · ${pd[p-1]}</div>
+    </div>`).join('');
+  document.getElementById('nutrition-rules').innerHTML=LANGS[lang].nutrition_rules.map(r=>`<div style="padding:8px 0;border-bottom:1px solid #F5F5F5;font-size:13px">${r}</div>`).join('');
+  document.getElementById('mental-tips').innerHTML=LANGS[lang].mental_tips.map(r=>`<div style="padding:8px 0;border-bottom:1px solid #F5F5F5;font-size:13px">${r}</div>`).join('');
+}
+
+// ===================== NAVIGATION =====================
+function refreshPage(name) {
+  if(name==='today')initToday();
+  else if(name==='weight')initWeight();
+  else if(name==='progress')initProgress();
+  else if(name==='program')initProgram();
+}
+
+function showPage(name,btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  refreshPage(name);
+  window.scrollTo(0,0);
+}
+
+function showToast(msg) {
+  const t2=document.getElementById('toast');t2.textContent=msg;t2.classList.add('show');setTimeout(()=>t2.classList.remove('show'),2500);
+}
+
+function formatDate(str) {
+  const d=new Date(str+'T12:00:00'),ds=t('days_short'),ms=t('months');
+  return `${ds[d.getDay()]} ${d.getDate()} ${ms[d.getMonth()]}`;
+}
+
+// ===================== INIT =====================
+buildLangBar();
+applyTranslations();
+initToday();
+</script>
+</body>
+</html>
